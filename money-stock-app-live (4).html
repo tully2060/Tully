@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>หุ้นและบัญชีของฉัน</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--ink:#f4f8ff;--mute:rgba(244,248,255,.68);--glass:rgba(255,255,255,.13);--edge:rgba(255,255,255,.34);--sky:#7dd3fc;--up:#6ee7b7;--down:#fda4af}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"Leelawadee UI","Noto Sans Thai","Segoe UI",sans-serif;color:var(--ink);background:#0b1530;position:relative;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+radial-gradient(48vmax 48vmax at 12% 8%,#2f7df6 0,transparent 62%),
+radial-gradient(52vmax 52vmax at 92% 14%,#8b5cf6 0,transparent 62%),
+radial-gradient(46vmax 46vmax at 85% 88%,#ec4899 0,transparent 62%),
+radial-gradient(40vmax 40vmax at 8% 92%,#f97316 0,transparent 62%),#2a2f9e}
+body.hasbg::before{background:var(--bg) center/cover no-repeat}
+body.hasbg::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(0,0,0,.16)}
+.glass{background:var(--glass);backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);border:1px solid var(--edge);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 30px rgba(0,0,0,.25)}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px 110px}
+h1{font-size:22px;margin:6px 4px 14px;font-weight:600}
+h2{font-size:16px;margin:0 0 10px;font-weight:600}
+nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;z-index:5;border-radius:26px}
+nav button{background:none;border:0;color:var(--mute);font:inherit;font-size:14px;padding:10px 16px;border-radius:20px;cursor:pointer;position:relative;z-index:1;transition:color .25s}
+nav button.on{color:#fff}
+#pill{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:20px;background:rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.5);will-change:transform}
+#pill.go{transition:transform .4s cubic-bezier(.3,1.15,.4,1),width .4s cubic-bezier(.3,1.15,.4,1)}
+section.enter{animation:tabIn .34s cubic-bezier(.22,.8,.3,1)}
+@keyframes tabIn{from{opacity:0;transform:translate3d(0,12px,0) scale(.99)}to{opacity:1;transform:none}}
+.row:active{transform:scale(.98)}
+.card{padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.k{color:var(--mute);font-size:13px}.v{font-size:20px;font-weight:600}
+.up{color:var(--up)}.down{color:var(--down)}
+.chips{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.chip{padding:7px 14px;border-radius:16px;border:1px solid var(--edge);background:rgba(255,255,255,.08);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:rgba(255,255,255,.26)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;margin-bottom:8px;border-radius:18px;border:2px solid transparent;background:rgba(255,255,255,.08);cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.row.sel{border-color:var(--sky);box-shadow:0 0 0 4px rgba(125,211,252,.25)}
+.row b{font-size:15px}.row small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.r{text-align:right}
+.btn{font:inherit;font-size:14px;color:#fff;border:1px solid var(--edge);background:rgba(255,255,255,.2);padding:10px 18px;border-radius:16px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.btn:hover{background:rgba(255,255,255,.3)}
+.btn.sm{padding:6px 12px;font-size:12px}
+.btn.del{color:var(--down)}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+input,select{width:100%;font:inherit;font-size:15px;color:var(--ink);background:rgba(255,255,255,.12);border:1px solid var(--edge);border-radius:14px;padding:10px 12px;outline:none}
+input:focus,select:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(125,211,252,.28)}
+select option{color:#111}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.banner{padding:14px 16px;margin-bottom:14px;border-color:rgba(253,224,71,.6)}
+.modal{position:fixed;inset:0;background:rgba(5,10,25,.5);display:none;align-items:center;justify-content:center;z-index:9;padding:14px}
+.modal.on{display:flex}.modal .glass{width:100%;max-width:420px;padding:20px;background:rgba(30,45,90,.55)}
+.hint{font-size:12px;color:var(--mute);margin-top:6px}
+.seg{display:flex;gap:8px}.seg .chip{flex:1;text-align:center}
+.empty{color:var(--mute);text-align:center;padding:22px 8px;font-size:14px}
+.lot{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.16);font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#login{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+body.locked #login{display:flex}
+body.locked .wrap,body.locked nav{display:none}
+#login .glass{width:100%;max-width:360px;padding:26px;background:rgba(30,45,90,.45)}
+.err{color:var(--down);font-size:13px;min-height:18px;margin-top:8px}
+.trk{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;margin-top:6px;border-radius:14px;border:2px solid transparent;background:rgba(255,255,255,.08);font-size:13px;cursor:pointer;transition:border-color .15s}
+.trk.on{border-color:var(--sky);box-shadow:0 0 0 3px rgba(125,211,252,.22)}
+input[type=range]{padding:0;accent-color:#7dd3fc}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.kb{background:linear-gradient(135deg,rgba(24,178,70,.55),rgba(8,98,48,.5))}
+.kb-t{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.kb-n{margin-top:14px;font-size:15px;font-weight:600}
+.kb-no{font-size:18px;letter-spacing:.12em;font-variant-numeric:tabular-nums;margin-top:2px}
+.kb-bal{font-size:36px;font-weight:700;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body class="locked">
+<div class="wrap">
+  <h1 id="title">หุ้นของฉัน</h1>
+  <div id="banner"></div>
+  <section id="t-stock"></section>
+  <section id="t-ledger" hidden></section>
+  <section id="t-calc" hidden></section>
+  <section id="t-set" hidden></section>
+</div>
+<nav class="glass" id="nav"><span id="pill"></span>
+  <button data-t="stock" class="on">หุ้น</button>
+  <button data-t="ledger">สมุดบัญชี</button>
+  <button data-t="calc">คำนวณเงิน</button>
+  <button data-t="set">ตั้งค่า</button>
+</nav>
+
+<div class="modal" id="topup"><div class="glass">
+  <h2>เติมเงินเข้าสมุดบัญชี</h2>
+  <label>ยอดที่เติม (บาท)</label><input id="tp-amt" type="number" min="1" step="any" inputmode="decimal">
+  <div id="tp-box" style="margin-top:10px"></div>
+  <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end"><button class="btn" id="tp-close">ปิด</button><button class="btn" id="tp-go">สร้าง QR</button></div>
+</div></div>
+<div id="login"><div class="glass">
+  <h2 style="font-size:20px">เข้าสู่ระบบ</h2>
+  <label>ชื่อรหัส</label><input id="lg-u" autocomplete="username" autocapitalize="off">
+  <label>รหัสผ่าน</label><input id="lg-p" type="password" autocomplete="current-password" inputmode="numeric">
+  <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="lg-r" style="width:auto">จำการเข้าสู่ระบบในเครื่องนี้</label>
+  <div class="err" id="lg-e"></div>
+  <button class="btn" id="lg-go" style="width:100%;margin-top:6px">เข้าใช้งาน</button>
+</div></div>
+<div class="modal" id="modal"><div class="glass">
+  <h2>เพิ่มการซื้อหุ้น</h2>
+  <label>เลือกชื่อหุ้น</label><select id="m-sym"></select>
+  <div class="hint" id="m-live"></div>
+  <div class="two">
+    <div><label>วันที่ซื้อ</label><input type="date" id="m-date"></div>
+    <div><label>จำนวนหุ้น</label><input type="number" id="m-qty" min="0" step="any" inputmode="decimal"></div>
+  </div>
+  <label>ราคาซื้อต่อหุ้น (USD)</label><input type="number" id="m-price" min="0" step="any" inputmode="decimal">
+  <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end">
+    <button class="btn" id="m-cancel">ยกเลิก</button><button class="btn" id="m-save">บันทึก</button>
+  </div>
+</div></div>
+
+<script>
+window.alert=m=>{const t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:20;padding:12px 18px;border-radius:16px;background:rgba(30,45,90,.85);color:#fff;border:1px solid rgba(255,255,255,.34)";document.body.appendChild(t);setTimeout(()=>t.remove(),2500)};
+const BASE=[["AAPL","Apple",1],["GOOG","Alphabet / Google",1],["NVDA","NVIDIA",1],["MSFT","Microsoft",1],["AMZN","Amazon",1],["AVGO","Broadcom",0],["TSM","TSMC",0],["META","Meta Platforms",1],["2222.SR","Saudi Aramco",0],["TSLA","Tesla",1],["JEPQ","JEPQ",0],["BRK.A","Berkshire Hathaway",0],["MU","Micron Technology",0],["WMT","Walmart",0],["SSNLF","Samsung Electronics",0]];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const fmt=(n,d=2)=>Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const thb=n=>fmt(n,2);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const def=()=>({buys:[],tx:[],manual:{},set:{key:"",payday:25,rate:35,remind:1,lastNote:""}});
+let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem("fin")||"{}"));S.set=Object.assign(def().set,S.set)}catch(e){S=def()}
+const save=()=>{try{localStorage.setItem("fin",JSON.stringify(S))}catch(e){}};
+const STOCKS=[];function rebuildStocks(){STOCKS.length=0;BASE.concat(S.custom||[]).forEach(x=>STOCKS.push(x))}rebuildStocks();
+let prices={},sel=null,filter="all",tab="stock",txType="out";
+
+/* ---------- payday ---------- */
+function nextPay(skipToday){
+  const now=new Date();now.setHours(0,0,0,0);
+  const mk=(y,m)=>{const last=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(S.set.payday,last))};
+  let d=mk(now.getFullYear(),now.getMonth());
+  if(d<now||(skipToday&&d.getTime()===now.getTime()))d=mk(now.getFullYear(),now.getMonth()+1);
+  return d;
+}
+const daysTo=d=>{const n=new Date();n.setHours(0,0,0,0);return Math.round((d-n)/864e5)};
+const thDate=d=>d.toLocaleDateString("th-TH",{day:"numeric",month:"long"});
+
+function renderBanner(){
+  const left=daysTo(nextPay(false)),b=$("#banner");
+  if(left===0){b.innerHTML=`<div class="glass banner"><b>วันนี้เงินเดือนออก</b><div class="hint">ถึงเวลาแบ่งเงินมาซื้อหุ้นเก็บแล้ว</div></div>`;notify("วันนี้เงินเดือนออก","มาซื้อหุ้นเก็บและวางแผนเงินกัน")}
+  else if(left<=S.set.remind){b.innerHTML=`<div class="glass banner"><b>อีก ${left} วันเงินเดือนออก</b><div class="hint">เตรียมเงินสำหรับซื้อหุ้นเก็บ</div></div>`;notify(`อีก ${left} วันเงินเดือนออก`,"เตรียมเงินซื้อหุ้นเก็บ")}
+  else b.innerHTML="";
+}
+function notify(t,body){
+  if(!("Notification" in window)||Notification.permission!=="granted"||S.set.lastNote===today())return;
+  new Notification(t,{body});S.set.lastNote=today();save();
+}
+
+/* ---------- prices ---------- */
+const priceOf=s=>prices[s]&&prices[s].p!=null?prices[s].p:(S.manual[s]??null);
+async function fetchQuote(sym){
+  if(!S.set.key)return;
+  try{
+    const r=await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(sym)}&token=${S.set.key}`);
+    const j=await r.json();
+    if(j&&j.c>0)prices[sym]={p:j.c,prev:j.pc,t:Date.now()};
+  }catch(e){}
+}
+async function refresh(){
+  const syms=[...new Set(STOCKS.map(s=>s[0]))];
+  await Promise.all(syms.map(fetchQuote));
+  if(tab==="stock")renderStock();
+  updateLive();
+}
+setInterval(refresh,30000);
+
+/* ---------- stock page ---------- */
+function holdings(){
+  const h={};
+  S.buys.forEach(b=>{const x=h[b.sym]||(h[b.sym]={qty:0,cost:0});x.qty+=b.qty;x.cost+=b.qty*b.price});
+  return h;
+}
+function renderStock(){
+  const h=holdings(),el=$("#t-stock");
+  let inv=0,val=0,magVal=0;
+  Object.keys(h).forEach(s=>{inv+=h[s].cost;const p=priceOf(s);const v=p!=null?p*h[s].qty:h[s].cost;val+=v;const st=STOCKS.find(x=>x[0]===s);if(st&&st[2])magVal+=v});
+  const pl=val-inv,pct=inv?pl/inv*100:0,rate=S.set.rate;
+  let list=STOCKS.filter(s=>filter==="all"||(filter==="held"&&h[s[0]])||(filter==="mag"&&s[2]));
+  el.innerHTML=`
+  <div class="glass card"><div class="grid">
+    <div><div class="k">เงินลงทุนรวม</div><div class="v">฿${thb(inv*rate)}</div><div class="k">$${fmt(inv)}</div></div>
+    <div><div class="k">มูลค่าปัจจุบัน</div><div class="v">฿${thb(val*rate)}</div><div class="k">$${fmt(val)}</div></div>
+    <div><div class="k">กำไร / ขาดทุน</div><div class="v ${pl>=0?"up":"down"}">${pl>=0?"+":""}฿${thb(pl*rate)} (${fmt(pct)}%)</div><div class="k">${pl>=0?"+":""}$${fmt(pl)}</div></div>
+    <div><div class="k">สัดส่วนหุ้น 7 นางฟ้า</div><div class="v">${val?fmt(magVal/val*100,1):"0.0"}%</div></div>
+  </div>${S.set.key?"":'<div class="hint">ใส่ API key ในหน้าตั้งค่าเพื่อดูราคาเรียลไทม์</div>'}</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <div class="chips" style="margin:0">
+      <button class="chip ${filter==="all"?"on":""}" data-f="all">ทั้งหมด</button>
+      <button class="chip ${filter==="held"?"on":""}" data-f="held">ที่ถืออยู่</button>
+      <button class="chip ${filter==="mag"?"on":""}" data-f="mag">7 นางฟ้า</button>
+    </div>
+    <button class="btn" id="add-buy">+ เพิ่มการซื้อ</button>
+  </div>
+  <div id="list">${list.map(s=>rowHtml(s,h[s[0]])).join("")||'<div class="empty">ยังไม่มีหุ้นที่ถืออยู่ กด "เพิ่มการซื้อ" ได้เลย</div>'}</div>
+  <div id="detail"></div>`;
+  el.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filter=b.dataset.f;renderStock()});
+  el.querySelectorAll(".row").forEach(r=>r.onclick=()=>{sel=sel===r.dataset.s?null:r.dataset.s;renderStock()});
+  $("#add-buy").onclick=()=>openModal(sel);
+  renderDetail();
+}
+function rowHtml(s,x){
+  const p=priceOf(s[0]),pr=prices[s[0]],ch=pr&&pr.prev?(pr.p-pr.prev)/pr.prev*100:null;
+  let right=`<div>${p!=null?"$"+fmt(p):"–"}</div>`;
+  if(ch!=null)right+=`<small class="${ch>=0?"up":"down"}">${ch>=0?"+":""}${fmt(ch)}%</small>`;
+  let sub=s[1];
+  if(x){const pl=p!=null?(p-x.cost/x.qty)*x.qty:null;sub=`ถือ ${fmt(x.qty,4).replace(/\.?0+$/,"")} หุ้น · ทุนเฉลี่ย $${fmt(x.cost/x.qty)}`;
+    if(pl!=null)right+=`<small class="${pl>=0?"up":"down"}">${pl>=0?"+":""}$${fmt(pl)}</small>`}
+  return `<div class="row ${sel===s[0]?"sel":""}" data-s="${s[0]}"><div><b>${s[0]}</b><small>${esc(sub)}</small></div><div class="r">${right}</div></div>`;
+}
+function renderDetail(){
+  const d=$("#detail");if(!sel){d.innerHTML="";return}
+  const lots=S.buys.filter(b=>b.sym===sel).sort((a,b)=>b.date.localeCompare(a.date));
+  d.innerHTML=`<div class="glass card"><h2>รายการซื้อ ${sel}</h2>${lots.length?lots.map(b=>`<div class="lot"><span>${b.date} · ${b.qty} หุ้น @ $${fmt(b.price)}</span><button class="btn sm del" data-del="${b.id}">ลบ</button></div>`).join(""):'<div class="empty">ยังไม่เคยซื้อหุ้นตัวนี้</div>'}
+  ${["2222.SR","SSNLF"].includes(sel)?`<label>ราคาปัจจุบันที่กรอกเอง (USD)</label><input type="number" step="any" id="manual" value="${S.manual[sel]??""}">`:""}</div>`;
+  d.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{S.buys=S.buys.filter(x=>x.id!==b.dataset.del);save();renderStock()});
+  const m=$("#manual");if(m)m.onchange=()=>{S.manual[sel]=parseFloat(m.value)||null;save();renderStock()};
+}
+
+/* ---------- add purchase modal ---------- */
+function openModal(sym){
+  $("#m-sym").innerHTML=STOCKS.map(s=>`<option value="${s[0]}">${s[0]} – ${s[1]}</option>`).join("");
+  if(sym)$("#m-sym").value=sym;
+  $("#m-date").value=today();$("#m-qty").value="";$("#m-price").value="";
+  $("#modal").classList.add("on");pickSym();
+}
+async function pickSym(){
+  const s=$("#m-sym").value;
+  if(!priceOf(s))await fetchQuote(s);
+  updateLive(true);
+}
+function updateLive(fill){
+  if(!$("#modal").classList.contains("on"))return;
+  const s=$("#m-sym").value,p=priceOf(s);
+  $("#m-live").textContent=p!=null?`ราคาเรียลไทม์ ${s}: $${fmt(p)}`:(S.set.key?"ยังดึงราคาไม่ได้ กรอกราคาเอง":"ยังไม่ได้ใส่ API key กรอกราคาเอง");
+  if(fill&&p!=null)$("#m-price").value=p.toFixed(2);
+}
+$("#m-sym").onchange=pickSym;
+$("#m-cancel").onclick=()=>$("#modal").classList.remove("on");
+$("#m-save").onclick=()=>{
+  const qty=parseFloat($("#m-qty").value),price=parseFloat($("#m-price").value),date=$("#m-date").value;
+  if(!(qty>0)||!(price>0)||!date){alert("กรอกวันที่ จำนวน และราคาให้ครบ");return}
+  S.buys.push({id:uid(),sym:$("#m-sym").value,date,qty,price});save();
+  sel=$("#m-sym").value;$("#modal").classList.remove("on");renderStock();
+};
+
+/* ---------- ledger ---------- */
+function balance(){return S.tx.reduce((a,t)=>a+(t.type==="in"?t.amt:-t.amt),0)}
+let showNo=false;
+function accNo(n,mask){const d=String(n||"").replace(/\D/g,"");if(d.length!==10)return d||"xxx-x-xxxxx-x";if(mask)return "xxx-x-xx"+d.slice(6,9)+"-"+d[9];return d.slice(0,3)+"-"+d[3]+"-"+d.slice(4,9)+"-"+d[9]}
+function renderLedger(){
+  const el=$("#t-ledger"),np=nextPay(false),ym=today().slice(0,7),acc=Object.assign({no:"1308618974"},S.set.acc||{}),cu=imgUrls[S.set.cardImg],cs=cu?` style="background:linear-gradient(135deg,rgba(8,98,48,.6),rgba(8,98,48,.4)),url('${cu}') center/cover"`:"";
+  const mi=S.tx.filter(t=>t.date.startsWith(ym)&&t.type==="in").reduce((a,t)=>a+t.amt,0);
+  const mo=S.tx.filter(t=>t.date.startsWith(ym)&&t.type==="out").reduce((a,t)=>a+t.amt,0);
+  const rows=[...S.tx].sort((a,b)=>b.date.localeCompare(a.date));
+  el.innerHTML=`
+  <div class="glass card kb"${cs}><div class="kb-t"><span>${esc(acc.bank||"กสิกรไทย")} · ออมทรัพย์</span><span style="display:flex;gap:6px"><button class="btn sm" id="kb-no-b">${showNo?"ซ่อนเลขบัญชี":"แสดงเลขบัญชี"}</button><button class="btn sm" id="kb-eye">${S.set.hide?"แสดงยอด":"ซ่อนยอด"}</button></span></div>
+  <div class="kb-n">${esc(acc.name||"ชื่อบัญชีของฉัน")}</div><div class="kb-no">${accNo(acc.no,!showNo)}</div>
+  <div class="k" style="margin-top:12px">ยอดเงินที่ใช้ได้ (บาท)</div><div class="kb-bal">${S.set.hide?"•••••••":thb(balance())}</div><button class="btn" id="kb-top" style="margin-top:12px">เติมเงินผ่าน QR</button></div>
+  <div class="glass card"><div class="grid">
+    <div><div class="k">เหลือสุทธิเดือนนี้</div><div class="v ${mi-mo>=0?"up":"down"}">฿${thb(mi-mo)}</div></div>
+    <div><div class="k">เงินเดือนออกอีก</div><div class="v">${daysTo(np)} วัน</div><div class="k">${thDate(np)}</div></div>
+    <div><div class="k">เงินเข้าเดือนนี้</div><div class="v up">฿${thb(mi)}</div></div>
+    <div><div class="k">เงินออกเดือนนี้</div><div class="v down">฿${thb(mo)}</div></div>
+  </div></div>
+  <div class="glass card"><h2>บันทึกเงินออก</h2><div class="hint">ยอดเงินเพิ่มได้เฉพาะการเติมเงินผ่าน QR</div>
+    <div class="two"><div><label>จำนวนเงิน (บาท)</label><input type="number" id="l-amt" step="any" inputmode="decimal"></div><div><label>วันที่</label><input type="date" id="l-date" value="${today()}"></div></div>
+    <label>บันทึก</label><input id="l-note" placeholder="เช่น ค่าอาหาร">
+    <div style="margin-top:14px"><button class="btn" id="l-add">บันทึก</button></div></div>
+  <div class="glass card"><h2>รายการล่าสุด</h2>${rows.length?rows.slice(0,60).map(t=>`<div class="lot"><span>${t.date} · ${esc(t.note||(t.type==="in"?"เงินเข้า":"เงินออก"))}</span><span class="${t.type==="in"?"up":"down"}">${t.type==="in"?"+":"−"}฿${thb(t.amt)} ${t.type==="out"?`<button class="btn sm del" data-d="${t.id}">ลบ</button>`:""}</span></div>`).join(""):'<div class="empty">ยังไม่มีรายการ เริ่มบันทึกเงินเข้าหรือเงินออกได้เลย</div>'}</div>`;
+  $("#kb-top").onclick=openTop;$("#kb-no-b").onclick=()=>{showNo=!showNo;renderLedger()};$("#kb-eye").onclick=()=>{S.set.hide=!S.set.hide;save();renderLedger()};el.querySelectorAll("[data-ty]").forEach(b=>b.onclick=()=>{txType=b.dataset.ty;renderLedger()});
+  $("#l-add").onclick=()=>{const amt=parseFloat($("#l-amt").value);if(!(amt>0)){alert("กรอกจำนวนเงิน");return}
+    S.tx.push({id:uid(),type:txType,amt,date:$("#l-date").value||today(),note:$("#l-note").value.trim()});save();renderLedger()};
+  el.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{S.tx=S.tx.filter(t=>t.id!==b.dataset.d);save();renderLedger()});
+}
+
+/* ---------- calculator ---------- */
+let C={amt:"",ppl:2,days:"",spend:""};
+function renderCalc(){
+  const el=$("#t-calc"),np=nextPay(true),autoDays=daysTo(nextPay(false))||daysTo(np);
+  if(C.amt==="")C.amt=Math.max(0,Math.round(balance()));
+  if(C.days==="")C.days=autoDays;
+  el.innerHTML=`<div class="glass card"><h2>วางแผนเงินให้พอถึงวันเงินเดือน</h2>
+  <div class="two"><div><label>เงินที่มี (บาท)</label><input type="number" id="c-amt" value="${C.amt}" step="any"></div>
+  <div><label>จำนวนคนที่ใช้</label><input type="number" id="c-ppl" value="${C.ppl}" min="1"></div></div>
+  <div class="two"><div><label>วันที่ต้องใช้ให้ถึง</label><input type="number" id="c-days" value="${C.days}" min="1"></div>
+  <div><label>ถ้าใช้วันละ (บาท/คน)</label><input type="number" id="c-spend" value="${C.spend}" step="any" placeholder="ไม่บังคับ"></div></div>
+  <div class="hint">ช่อง "วันที่ต้องใช้ให้ถึง" ใส่ให้อัตโนมัติตามวันเงินเดือนในหน้าตั้งค่า แก้เองได้</div></div>
+  <div class="glass card" id="c-out"></div>`;
+  ["amt","ppl","days","spend"].forEach(k=>$("#c-"+k).oninput=e=>{C[k]=e.target.value;calcOut()});
+  calcOut();
+}
+function calcOut(){
+  const a=parseFloat(C.amt)||0,p=Math.max(1,parseInt(C.ppl)||1),d=Math.max(1,parseInt(C.days)||1),sp=parseFloat(C.spend)||0;
+  let h=`<div class="grid"><div><div class="k">ใช้ได้วันละ (รวม)</div><div class="v">฿${thb(a/d)}</div></div>
+  <div><div class="k">ใช้ได้วันละ ต่อคน</div><div class="v">฿${thb(a/d/p)}</div></div></div>`;
+  if(sp>0){const last=a/(sp*p),diff=last-d;
+    h+=`<hr style="border:0;border-top:1px solid rgba(255,255,255,.2);margin:14px 0">
+    <div class="k">ถ้าใช้วันละ ฿${thb(sp)} ต่อคน (${p} คน)</div>
+    <div class="v">อยู่ได้ ${fmt(last,1)} วัน</div>
+    <div class="${diff>=0?"up":"down"}" style="margin-top:6px">${diff>=0?`พอถึงวันเงินเดือน เหลือเผื่อ ${fmt(diff,1)} วัน`:`ไม่พอ ขาดไป ${fmt(-diff,1)} วัน ลองลดเหลือวันละ ฿${thb(a/d/p)} ต่อคน`}</div>`}
+  $("#c-out").innerHTML=h;
+}
+
+/* ---------- settings ---------- */
+function renderSet(){
+  const el=$("#t-set");
+  el.innerHTML=`<div class="glass card"><h2>รูปพื้นหลัง</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bg-pick">เลือกรูปจากเครื่อง</button><button class="btn" id="bg-reset">ใช้พื้นหลังเริ่มต้น</button></div><input type="file" id="bg-file" accept="image/*" hidden><div class="hint">เลือกรูปวอลเปเปอร์ iOS 26 ที่คุณมีได้เลย รูปเก็บไว้ในเครื่องนี้เท่านั้น</div></div><div class="glass card"><h2>เมนูหลังบ้าน</h2><div id="adm"></div></div>
+  <div class="glass card"><h2>บัญชี</h2><button class="btn" id="logout">ออกจากระบบ</button></div><div class="glass card"><h2>เพลง</h2><div id="mus"></div></div><div class="glass card"><h2>วันเงินเดือนและแจ้งเตือน</h2>
+  <div class="two"><div><label>เงินเดือนออกทุกวันที่</label><input type="number" id="s-pay" min="1" max="31" value="${S.set.payday}"></div>
+  <div><label>เตือนล่วงหน้า (วัน)</label><input type="number" id="s-rem" min="0" max="10" value="${S.set.remind}"></div></div>
+  <div style="margin-top:12px"><button class="btn" id="s-notif">เปิดการแจ้งเตือนของ Windows</button></div>
+  <div class="hint">แอปจะแจ้งเตือนเมื่อคุณเปิดหน้านี้ในวันเงินเดือน หรือก่อนถึงวันตามที่ตั้งไว้ ปักหมุดหน้านี้ไว้ใน Edge หรือ Chrome แล้วเปิดทุกเช้าได้</div></div>
+  <div class="glass card"><h2>ราคาหุ้นเรียลไทม์</h2>
+  <label>Finnhub API key (ขอฟรีที่ finnhub.io)</label><input id="s-key" value="${esc(S.set.key)}" placeholder="วางคีย์ที่นี่" autocomplete="off">
+  <label>อัตราแลกเปลี่ยน USD → บาท</label><input type="number" id="s-rate" step="any" value="${S.set.rate}"><div class="hint">ราคาอัปเดตทุก 30 วินาที หุ้นที่ดึงอัตโนมัติได้คือหุ้นสหรัฐฯ ส่วน Aramco และ Samsung กรอกราคาเองในหน้าหุ้น</div>
+  
+  <div style="margin-top:12px"><button class="btn" id="s-save">บันทึกการตั้งค่า</button></div></div>`;
+  renderMusic();renderAdmin();$("#logout").onclick=()=>{try{sessionStorage.removeItem("finauth");localStorage.removeItem("finauth")}catch(e){}au.pause();lock(true)};$("#bg-pick").onclick=()=>$("#bg-file").click();$("#bg-file").onchange=e=>{if(e.target.files[0])pickBg(e.target.files[0])};$("#bg-reset").onclick=()=>{try{localStorage.removeItem("finbg")}catch(e){}applyBg()};$("#s-notif").onclick=()=>{if("Notification" in window)Notification.requestPermission().then(r=>alert(r==="granted"?"เปิดการแจ้งเตือนแล้ว":"เบราว์เซอร์ไม่ได้อนุญาตการแจ้งเตือน"))};
+  $("#s-save").onclick=()=>{S.set.payday=Math.min(31,Math.max(1,parseInt($("#s-pay").value)||25));S.set.remind=parseInt($("#s-rem").value)||0;
+    S.set.key=$("#s-key").value.trim();S.set.rate=parseFloat($("#s-rate").value)||35;save();C.days="";renderBanner();refresh();alert("บันทึกแล้ว")};
+}
+
+function applyBg(){let u=null;try{u=localStorage.getItem("finbg")}catch(e){}
+  document.body.classList.toggle("hasbg",!!u);document.body.style.setProperty("--bg",u?`url("${u}")`:"none")}
+function pickBg(file){const img=new Image(),r=new FileReader();
+  r.onload=()=>{img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    try{localStorage.setItem("finbg",c.toDataURL("image/jpeg",.82))}catch(e){alert("รูปใหญ่เกินไป ลองรูปอื่น")}applyBg()};img.src=r.result};r.readAsDataURL(file)}
+const AUTH="af3f1a80e995e49b74bcb507ee55996b67fea006a6f3ef18e4b4f450609770f4";
+async function sha(t){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return null}}
+function unlocked(){try{return sessionStorage.getItem("finauth")===AUTH||localStorage.getItem("finauth")===AUTH}catch(e){return false}}
+function lock(on){document.body.classList.toggle("locked",on)}
+async function doLogin(){
+  const h=await sha($("#lg-u").value.trim()+":"+$("#lg-p").value);
+  if(h===null){$("#lg-e").textContent="เบราว์เซอร์นี้ไม่รองรับการตรวจรหัส ลองเปิดด้วย Edge หรือ Chrome";return}
+  if(h!==AUTH){$("#lg-e").textContent="ชื่อรหัสหรือรหัสผ่านไม่ถูกต้อง";return}
+  try{($("#lg-r").checked?localStorage:sessionStorage).setItem("finauth",AUTH)}catch(e){}
+  $("#lg-p").value="";$("#lg-e").textContent="";lock(false);start();
+}
+/* ---------- music ---------- */
+const au=new Audio();let tracks=[],cur=-1,loop="all";const urls={};
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("finmusic",2);r.onupgradeneeded=()=>{const d=r.result;["t","img"].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:"id"})})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej()})}
+async function dbAll(){try{const d=await idb();return await new Promise(res=>{const q=d.transaction("t").objectStore("t").getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>res([])})}catch(e){return[]}}
+async function dbPut(o){try{const d=await idb();d.transaction("t","readwrite").objectStore("t").put(o)}catch(e){}}
+async function dbDel(id){try{const d=await idb();d.transaction("t","readwrite").objectStore("t").delete(id)}catch(e){}}
+async function initMusic(){
+  tracks=(await dbAll()).sort((a,b)=>a.n-b.n);
+  try{au.volume=parseFloat(localStorage.getItem("finvol")||"0.6")}catch(e){}
+  au.onended=()=>next(1,true);au.onplay=au.onpause=()=>renderMusic();renderMusic();
+}
+function playAt(i){if(!tracks.length)return;cur=(i+tracks.length)%tracks.length;const t=tracks[cur];
+  if(!urls[t.id])urls[t.id]=URL.createObjectURL(t.blob);au.src=urls[t.id];au.play().catch(()=>{});renderMusic()}
+function next(d,auto){if(!tracks.length)return;
+  if(auto&&loop==="one"){au.currentTime=0;au.play();return}
+  if(auto&&loop==="off"&&cur===tracks.length-1){renderMusic();return}
+  playAt(cur<0?0:cur+d)}
+function toggleMusic(){if(cur<0)return playAt(0);au.paused?au.play().catch(()=>{}):au.pause()}
+const LOOPS={all:"วนทุกเพลง",one:"วนเพลงเดียว",off:"เล่นครั้งเดียว"};
+function renderMusic(){
+  const m=$("#mus");if(!m)return;
+  const now=cur>=0&&tracks[cur]?esc(tracks[cur].name):"ยังไม่ได้เลือกเพลง";
+  m.innerHTML=`<div class="k">กำลังเล่น</div><div style="font-size:15px;font-weight:600;margin-top:2px">${now}</div>
+  <div class="ctl"><button class="btn sm" id="mu-prev">ก่อนหน้า</button><button class="btn sm" id="mu-play">${cur>=0&&!au.paused?"หยุดชั่วคราว":"เล่น"}</button><button class="btn sm" id="mu-next">ถัดไป</button><button class="btn sm" id="mu-loop">${LOOPS[loop]}</button></div>
+  <label>ระดับเสียง</label><input type="range" id="mu-vol" min="0" max="1" step="0.01" value="${au.volume}">
+  <div style="margin-top:12px"><button class="btn" id="mu-add">เพิ่มเพลงจากเครื่อง</button><input type="file" id="mu-file" accept="audio/*" multiple hidden></div>
+  <div class="hint">เพลงเก็บไว้ในเครื่องนี้เท่านั้น เล่นต่อเนื่องแม้สลับไปหน้าอื่น</div>
+  <div>${tracks.map((t,i)=>`<div class="trk ${i===cur?"on":""}" data-i="${i}"><span>${esc(t.name)}</span><button class="btn sm del" data-x="${i}">ลบ</button></div>`).join("")}</div>`;
+  $("#mu-prev").onclick=()=>next(-1);$("#mu-next").onclick=()=>next(1);$("#mu-play").onclick=toggleMusic;
+  $("#mu-loop").onclick=()=>{loop=loop==="all"?"one":loop==="one"?"off":"all";renderMusic()};
+  $("#mu-vol").oninput=e=>{au.volume=parseFloat(e.target.value);try{localStorage.setItem("finvol",e.target.value)}catch(x){}};
+  $("#mu-add").onclick=()=>$("#mu-file").click();
+  $("#mu-file").onchange=async e=>{let n=Date.now();for(const f of e.target.files){const o={id:uid(),n:n++,name:f.name.replace(/\.[^.]+$/,""),blob:f};tracks.push(o);await dbPut(o)}renderMusic()};
+  m.querySelectorAll(".trk").forEach(r=>r.onclick=()=>playAt(+r.dataset.i));
+  m.querySelectorAll("[data-x]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();const i=+b.dataset.x,t=tracks[i];
+    if(i===cur){au.pause();au.removeAttribute("src");cur=-1}else if(i<cur)cur--;
+    if(urls[t.id]){URL.revokeObjectURL(urls[t.id]);delete urls[t.id]}tracks.splice(i,1);dbDel(t.id);renderMusic()});
+}
+let topId=null,topTimer=null;
+const topBase=()=>(S.set.turl||"").replace(/\/$/,"");
+function openTop(){if(!S.set.turl){alert("ใส่ลิงก์ระบบเติมเงินในหน้าตั้งค่าก่อน");return}
+  $("#tp-amt").value="";$("#tp-box").innerHTML="";$("#tp-go").hidden=false;$("#topup").classList.add("on")}
+function closeTop(){clearInterval(topTimer);topId=null;$("#topup").classList.remove("on")}
+async function makeTop(){
+  const amt=parseFloat($("#tp-amt").value);if(!(amt>0)){alert("กรอกยอดที่จะเติม");return}
+  $("#tp-box").textContent="กำลังสร้าง QR...";
+  try{
+    const r=await (await fetch(topBase()+"/topup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({amount:amt,k:S.set.tkey})})).json();
+    if(!r.id||!r.qr)throw 0;
+    topId=r.id;const shown=parseFloat(r.amount)||amt;
+    $("#tp-box").innerHTML=`<img src="${esc(r.qr)}" alt="QR" style="width:220px;max-width:100%;background:#fff;padding:10px;border-radius:16px;display:block;margin:10px auto"><div style="text-align:center">สแกนจ่าย ฿${thb(shown)}</div><div class="hint" style="text-align:center" id="tp-st">รอการชำระเงิน...</div>`;
+    $("#tp-go").hidden=true;clearInterval(topTimer);topTimer=setInterval(()=>checkTop(shown),3000);
+  }catch(e){$("#tp-box").textContent="สร้าง QR ไม่สำเร็จ เช็กลิงก์และรหัสลับในหน้าตั้งค่า"}
+}
+async function checkTop(shown){
+  if(!topId)return;
+  try{
+    const j=await (await fetch(topBase()+"/status?id="+encodeURIComponent(topId)+"&k="+encodeURIComponent(S.set.tkey))).json();
+    if(j.status==="paid"){
+      clearInterval(topTimer);const a=parseFloat(j.amount)||shown;
+      if(!S.tx.some(t=>t.id==="q"+topId))S.tx.push({id:"q"+topId,type:"in",amt:a,date:today(),note:"เติมเงินผ่าน QR"});
+      save();closeTop();alert("เติมเงิน ฿"+thb(a)+" แล้ว");if(tab==="ledger")renderLedger();
+    }else if(j.status==="expired"){clearInterval(topTimer);$("#tp-st").textContent="QR หมดอายุ ลองสร้างใหม่";$("#tp-go").hidden=false}
+  }catch(e){}
+}
+/* ---------- admin ---------- */
+let adminOpen=false,imgs=[];const imgUrls={};
+const dbAllS=st=>idb().then(d=>new Promise(res=>{const q=d.transaction(st).objectStore(st).getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>res([])})).catch(()=>[]);
+const dbPutS=(st,o)=>idb().then(d=>{d.transaction(st,"readwrite").objectStore(st).put(o)}).catch(()=>{});
+const dbDelS=(st,id)=>idb().then(d=>{d.transaction(st,"readwrite").objectStore(st).delete(id)}).catch(()=>{});
+async function initImgs(){imgs=(await dbAllS("img")).sort((a,b)=>a.n-b.n);imgs.forEach(i=>{imgUrls[i.id]=URL.createObjectURL(i.blob)});if(tab==="ledger")renderLedger()}
+async function renderAdmin(){
+  const a=$("#adm");if(!a)return;
+  if(!S.set.apin){
+    a.innerHTML=`<div class="hint">ตั้งรหัสหลังบ้านก่อนใช้งาน (อย่างน้อย 4 ตัว) รหัสนี้แยกจากรหัสเข้าแอป</div><label>รหัสใหม่</label><input type="password" id="ad-p1"><label>ยืนยันรหัส</label><input type="password" id="ad-p2"><div class="err" id="ad-e"></div><button class="btn" id="ad-set">ตั้งรหัส</button>`;
+    $("#ad-set").onclick=async()=>{const p=$("#ad-p1").value;
+      if(p.length<4){$("#ad-e").textContent="รหัสสั้นเกินไป";return}
+      if(p!==$("#ad-p2").value){$("#ad-e").textContent="รหัสสองช่องไม่ตรงกัน";return}
+      const h=await sha("adm:"+p);if(!h){$("#ad-e").textContent="เบราว์เซอร์นี้ไม่รองรับการตรวจรหัส";return}
+      S.set.apin=h;save();adminOpen=true;renderAdmin()};
+    return}
+  if(!adminOpen){
+    a.innerHTML=`<label>รหัสหลังบ้าน</label><input type="password" id="ad-p"><div class="err" id="ad-e"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="ad-go">เข้าเมนูหลังบ้าน</button><button class="btn sm" id="ad-forgot">ลืมรหัส</button></div><div id="ad-fg"></div>`;
+    $("#ad-go").onclick=async()=>{if(await sha("adm:"+$("#ad-p").value)===S.set.apin){adminOpen=true;renderAdmin()}else $("#ad-e").textContent="รหัสไม่ถูกต้อง"};
+    $("#ad-p").onkeydown=e=>{if(e.key==="Enter")$("#ad-go").click()};
+    $("#ad-forgot").onclick=()=>{
+      $("#ad-fg").innerHTML=`<div class="hint">ยืนยันด้วยชื่อรหัสและรหัสผ่านเข้าแอป แล้วตั้งรหัสหลังบ้านใหม่</div><input id="fg-u" placeholder="ชื่อรหัส" style="margin-top:6px"><input id="fg-p" type="password" placeholder="รหัสผ่าน" style="margin-top:6px"><button class="btn sm" id="fg-go" style="margin-top:8px">รีเซ็ตรหัสหลังบ้าน</button>`;
+      $("#fg-go").onclick=async()=>{if(await sha($("#fg-u").value.trim()+":"+$("#fg-p").value)===AUTH){delete S.set.apin;save();renderAdmin()}else $("#ad-e").textContent="ชื่อรหัสหรือรหัสผ่านไม่ถูกต้อง"}};
+    return}
+  const acc=Object.assign({no:"1308618974"},S.set.acc||{}),custom=S.custom||[];
+  a.innerHTML=`<div class="chips"><button class="chip" id="ad-out">ล็อกหลังบ้าน</button></div>
+  <h2>การเงิน</h2>
+  <label>ชื่อธนาคาร</label><input id="ac-bank" value="${esc(acc.bank||"กสิกรไทย")}">
+  <label>ชื่อบัญชี</label><input id="ac-name" value="${esc(acc.name||"")}" placeholder="ชื่อ-นามสกุล">
+  <label>เลขที่บัญชี (10 หลัก)</label><input id="ac-no" inputmode="numeric" maxlength="13" value="${esc(acc.no)}">
+  <label>ลิงก์ระบบเติมเงิน QR</label><input id="tp-url" value="${esc(S.set.turl||"")}" placeholder="https://ชื่อของคุณ.workers.dev">
+  <label>รหัสลับระบบเติมเงิน</label><input id="tp-key" value="${esc(S.set.tkey||"")}" autocomplete="off">
+  <h2 style="margin-top:18px">ตัวเลือกหุ้น</h2>
+  <div class="two"><div><label>สัญลักษณ์หุ้น</label><input id="cs-sym" placeholder="เช่น NFLX"></div><div><label>ชื่อหุ้น</label><input id="cs-name" placeholder="เช่น Netflix"></div></div>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cs-mag" style="width:auto">นับเป็นหุ้น 7 นางฟ้า</label>
+  <button class="btn sm" id="cs-add" style="margin-top:8px">เพิ่มหุ้นในรายการ</button>
+  ${custom.map(x=>`<div class="lot"><span>${esc(x[0])} · ${esc(x[1])}</span><button class="btn sm del" data-csdel="${esc(x[0])}">ลบ</button></div>`).join("")}
+  <h2 style="margin-top:18px">รูปภาพ</h2>
+  <button class="btn sm" id="im-add">เพิ่มรูปจากเครื่อง</button><input type="file" id="im-file" accept="image/*" multiple hidden>
+  <div class="hint">รูปถูกจำไว้ในเครื่องนี้ กด "ใช้บนการ์ดบัญชี" เพื่อตั้งเป็นพื้นหลังการ์ดในหน้าสมุดบัญชี</div>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:10px">${imgs.map(i=>`<div style="width:calc(50% - 6px)"><img src="${imgUrls[i.id]||""}" alt="" style="width:100%;height:96px;object-fit:cover;border-radius:14px;border:2px solid ${S.set.cardImg===i.id?"var(--sky)":"transparent"}"><div class="hint">${esc(i.name)}</div><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn sm" data-use="${i.id}">${S.set.cardImg===i.id?"เลิกใช้":"ใช้บนการ์ดบัญชี"}</button><button class="btn sm del" data-imdel="${i.id}">ลบ</button></div></div>`).join("")}</div>
+  <h2 style="margin-top:18px">เปลี่ยนรหัสหลังบ้าน</h2>
+  <input type="password" id="ad-np" placeholder="รหัสใหม่ (อย่างน้อย 4 ตัว)"><button class="btn sm" id="ad-chg" style="margin-top:8px">เปลี่ยนรหัส</button>`;
+  $("#ad-out").onclick=()=>{adminOpen=false;renderAdmin()};
+  ["bank","name","no"].forEach(k=>$("#ac-"+k).onchange=e=>{S.set.acc=Object.assign(S.set.acc||{},{[k]:e.target.value.trim()});save()});
+  
+  $("#tp-url").onchange=e=>{S.set.turl=e.target.value.trim();save()};$("#tp-key").onchange=e=>{S.set.tkey=e.target.value.trim();save()};
+  $("#cs-add").onclick=()=>{const sym=$("#cs-sym").value.trim().toUpperCase(),nm=$("#cs-name").value.trim();
+    if(!sym||!nm){alert("กรอกสัญลักษณ์และชื่อหุ้น");return}if(STOCKS.some(x=>x[0]===sym)){alert("มีหุ้นตัวนี้อยู่แล้ว");return}
+    S.custom=(S.custom||[]).concat([[sym,nm,$("#cs-mag").checked?1:0]]);save();rebuildStocks();renderAdmin()};
+  a.querySelectorAll("[data-csdel]").forEach(b=>b.onclick=()=>{const sym=b.dataset.csdel;
+    if(S.buys.some(x=>x.sym===sym)){alert("ลบไม่ได้ เพราะมีรายการซื้อหุ้นตัวนี้อยู่");return}
+    S.custom=(S.custom||[]).filter(x=>x[0]!==sym);save();rebuildStocks();renderAdmin()});
+  $("#im-add").onclick=()=>$("#im-file").click();
+  $("#im-file").onchange=async e=>{let n=Date.now();for(const f of e.target.files){if(!f.type.startsWith("image/"))continue;
+    const o={id:uid(),n:n++,name:f.name.replace(/\.[^.]+$/,""),blob:f};imgs.push(o);imgUrls[o.id]=URL.createObjectURL(f);await dbPutS("img",o)}renderAdmin()};
+  a.querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>{S.set.cardImg=S.set.cardImg===b.dataset.use?"":b.dataset.use;save();renderAdmin()});
+  a.querySelectorAll("[data-imdel]").forEach(b=>b.onclick=async()=>{const id=b.dataset.imdel;imgs=imgs.filter(i=>i.id!==id);
+    if(imgUrls[id]){URL.revokeObjectURL(imgUrls[id]);delete imgUrls[id]}if(S.set.cardImg===id)S.set.cardImg="";save();await dbDelS("img",id);renderAdmin()});
+  $("#ad-chg").onclick=async()=>{const p=$("#ad-np").value;if(p.length<4){alert("รหัสสั้นเกินไป");return}
+    S.set.apin=await sha("adm:"+p);save();alert("เปลี่ยนรหัสหลังบ้านแล้ว");$("#ad-np").value=""};
+}
+/* ---------- tabs ---------- */
+const TITLES={stock:"หุ้นของฉัน",ledger:"สมุดบัญชี",calc:"คำนวณเงิน",set:"ตั้งค่า"};
+function show(t){showNo=false;adminOpen=false;
+  tab=t;$("#title").textContent=TITLES[t];
+  document.querySelectorAll("section").forEach(s=>s.hidden=s.id!=="t-"+t);
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));movePill();
+  ({stock:renderStock,ledger:renderLedger,calc:renderCalc,set:renderSet})[t]();
+  const sec=$("#t-"+t);sec.classList.remove("enter");void sec.offsetWidth;sec.classList.add("enter");
+}
+function movePill(){const b=document.querySelector("#nav button.on"),p=$("#pill");if(!b)return;p.style.width=b.offsetWidth+"px";p.style.transform=`translate3d(${b.offsetLeft}px,0,0)`}
+addEventListener("resize",movePill);addEventListener("load",()=>{movePill();$("#pill").classList.add("go")});
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>show(b.dataset.t));
+applyBg();
+function start(){renderBanner();show("stock");refresh();initMusic();initImgs()}
+$("#tp-go").onclick=makeTop;$("#tp-close").onclick=closeTop;$("#lg-go").onclick=doLogin;$("#lg-p").onkeydown=e=>{if(e.key==="Enter")doLogin()};
+if(unlocked()){lock(false);start()}else lock(true);
+</script>
+</body>
+</html>
